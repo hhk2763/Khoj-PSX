@@ -7,9 +7,11 @@ const state = {
   book: JSON.parse(localStorage.getItem("khoj-book") || localStorage.getItem("raah-book") || "null") || {
     cash: 100000,
     positions: {},
-    fills: []
+    fills: [],
+    orders: []
   }
 };
+state.book.orders = state.book.orders || [];
 state.book.fills = (state.book.fills || []).map((fill) => ({ symbol: fill.symbol || "PIBTL", ...fill }));
 
 function escapeHtml(value) {
@@ -132,7 +134,7 @@ function home() {
       <article class="card">
         <div class="kicker">Also in Khoj PSX</div>
         <h2>Paper desk</h2>
-        <p>Practice buying and selling with Rs 100,000 of virtual cash at the latest PSX price. Nothing here places a real order.</p>
+        <p>A practice copy of the trading screen Pakistani brokers use, with a plain-English tip on every box, a guided tour, and Rs 100,000 of virtual cash at the latest PSX price. Nothing here places a real order.</p>
       </article>
     </section>
   `;
@@ -352,76 +354,7 @@ async function reader() {
   }
 }
 
-async function trade() {
-  setNav("trade");
-  app.innerHTML = `<section class="card loading">Loading the ${escapeHtml(state.symbol)} quote…</section>`;
-  try {
-    const requested = state.symbol;
-    const data = state.reader?.company?.symbol === requested ? state.reader : await loadReader(requested);
-    if (requested !== state.symbol) return;
-    const company = data.company;
-    const held = state.book.positions[state.symbol] || { qty: 0, cost: 0 };
-    const market = held.qty * company.price;
-    app.innerHTML = `
-      <section class="hero">
-        <div class="kicker">Paper desk · risk-free practice</div>
-        <h1>Rehearse a ${escapeHtml(company.symbol)} order</h1>
-        <p class="lede">Fills use the latest DPS last price of Rs ${money(company.price)}. Virtual cash starts at Rs 100,000. This is not a broker.</p>
-        <div class="grid four section">
-          <div class="stat"><span>Cash</span><strong>Rs ${money(state.book.cash)}</strong></div>
-          <div class="stat"><span>Shares held</span><strong>${held.qty}</strong></div>
-          <div class="stat"><span>Market value</span><strong>Rs ${money(market)}</strong></div>
-          <div class="stat"><span>LDCP</span><strong>Rs ${money(company.quote.ldcp)}</strong></div>
-        </div>
-        <form class="grid two section" id="trade-form">
-          <label>Side
-            <select id="side"><option value="buy">Buy</option><option value="sell">Sell</option></select>
-          </label>
-          <label>Quantity
-            <input id="qty" type="number" min="1" step="1" value="100" />
-          </label>
-          <button class="btn" type="submit">Place paper order</button>
-        </form>
-        <p id="trade-msg" class="muted"></p>
-      </section>
-      <section class="card section">
-        <h2>Paper fills</h2>
-        <table>
-          <thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Value</th></tr></thead>
-          <tbody>
-            ${state.book.fills.slice().reverse().map((fill) => `<tr><td>${escapeHtml(fill.time)}</td><td>${escapeHtml(fill.symbol || "PIBTL")}</td><td>${escapeHtml(fill.side)}</td><td class="num">${fill.qty}</td><td class="num">${money(fill.price)}</td><td class="num">${money(fill.qty * fill.price)}</td></tr>`).join("") || `<tr><td colspan="6">No paper fills yet.</td></tr>`}
-          </tbody>
-        </table>
-      </section>
-    `;
-    document.getElementById("trade-form").onsubmit = (event) => {
-      event.preventDefault();
-      const side = document.getElementById("side").value;
-      const qty = Number(document.getElementById("qty").value);
-      const msg = document.getElementById("trade-msg");
-      if (!qty || qty < 1) { msg.textContent = "Enter a whole share quantity."; return; }
-      const value = qty * company.price;
-      const pos = state.book.positions[state.symbol] || { qty: 0, cost: 0 };
-      if (side === "buy") {
-        if (value > state.book.cash) { msg.textContent = "Not enough virtual cash."; return; }
-        state.book.cash -= value;
-        pos.qty += qty;
-        pos.cost += value;
-      } else {
-        if (qty > pos.qty) { msg.textContent = "You do not hold that many paper shares."; return; }
-        state.book.cash += value;
-        pos.cost = pos.qty ? pos.cost * ((pos.qty - qty) / pos.qty) : 0;
-        pos.qty -= qty;
-      }
-      state.book.positions[state.symbol] = pos;
-      state.book.fills.push({ time: new Date().toLocaleString(), symbol: state.symbol, side, qty, price: company.price });
-      saveBook();
-      trade();
-    };
-  } catch (err) {
-    app.innerHTML = `<section class="card error">${err.message}</section>`;
-  }
-}
+/* trade() lives in desk.js */
 
 function architecture() {
   setNav("architecture");
