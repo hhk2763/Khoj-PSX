@@ -17,7 +17,7 @@ The reader also opens the September 30, 2026 results PDF linked from that page, 
 
 ```bash
 npm install
-copy .env.example .env
+cp .env.example .env   # Windows: copy .env.example .env
 ```
 
 Put one key in `.env`, for example `GROQ_API_KEY=...`, then:
@@ -29,6 +29,16 @@ npm start
 Open http://localhost:3780
 
 The statement summary and ask-the-report answers are written by the LLM API. The model receives only the parsed PSX quote, financials, peer table, and PIBTL filing extract.
+
+## Deploy free on Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fhhk2763%2FKhoj-PSX&project-name=khoj-psx&repository-name=khoj-psx&env=GROQ_API_KEY&envDescription=One%20LLM%20key%20for%20the%20statement%20reader.%20Groq%20has%20a%20free%20tier.&envLink=https%3A%2F%2Fconsole.groq.com%2Fkeys)
+
+1. Click the button and sign in to Vercel with GitHub. No card is needed on the Hobby plan.
+2. Vercel copies this repo into your GitHub account. Paste your `GROQ_API_KEY` when asked, then click **Deploy**.
+3. Open `/api/health` on the new URL to check the server and LLM key, then open a few companies besides PIBTL to confirm the PSX portal answers from Vercel's servers.
+
+Vercel runs `server.js` as one function and serves `public/` from its CDN, so no build settings are needed. The Hobby plan is for non-commercial use; move to a paid plan before charging users.
 
 ## High-level flow
 

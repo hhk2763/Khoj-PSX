@@ -1,0 +1,4 @@
+# Research PDFs, not used by the app at runtime. Keeps uploads small.
+_scrape/
+.env
+*.log

@@ -2,14 +2,11 @@ const express = require("express");
 const path = require("path");
 const { getCompany } = require("./lib/psx");
 const { buildReader, answerWithLlm, writeBrief } = require("./lib/analyst");
+const { listCompanies, peersFor, defaultSymbol } = require("./lib/companies");
 const llm = require("./lib/llm");
 
 const app = express();
 const PORT = process.env.PORT || 3780;
-
-const PEERS = {
-  TRANSPORT: ["PIBTL", "PNSC", "PICT", "SLGL", "BLUEX"]
-};
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
@@ -18,9 +15,14 @@ app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
     service: "khoj-psx",
-    source: "https://dps.psx.com.pk/company/PIBTL",
+    source: "https://dps.psx.com.pk/company/" + defaultSymbol,
+    companies: listCompanies().map((item) => item.symbol),
     llm: llm.status()
   });
+});
+
+app.get("/api/companies", (_req, res) => {
+  res.json(listCompanies());
 });
 
 app.get("/api/company/:symbol", async (req, res) => {
@@ -33,8 +35,7 @@ app.get("/api/company/:symbol", async (req, res) => {
 });
 
 async function loadPeers(company) {
-  const symbols = PEERS[company.sector] || [company.symbol];
-  const unique = [...new Set([company.symbol, ...symbols])];
+  const unique = peersFor(company.sector, company.symbol);
   const peers = [];
   for (const symbol of unique) {
     try {
@@ -67,7 +68,7 @@ app.get("/api/reader/:symbol", async (req, res) => {
 
 app.post("/api/ask", async (req, res) => {
   try {
-    const symbol = String(req.body.symbol || "PIBTL").toUpperCase();
+    const symbol = String(req.body.symbol || defaultSymbol).toUpperCase();
     const company = await getCompany(symbol);
     const peers = await loadPeers(company);
     const reader = buildReader(company, peers);

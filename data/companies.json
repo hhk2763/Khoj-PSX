@@ -1,0 +1,24 @@
+{
+  "default": "PIBTL",
+  "companies": [
+    { "symbol": "PIBTL", "name": "Pakistan International Bulk Terminal", "sector": "Transport" },
+    { "symbol": "PNSC", "name": "Pakistan National Shipping Corporation", "sector": "Transport" },
+    { "symbol": "SYS", "name": "Systems Limited", "sector": "Technology" },
+    { "symbol": "MEBL", "name": "Meezan Bank", "sector": "Commercial banks" },
+    { "symbol": "HBL", "name": "Habib Bank", "sector": "Commercial banks" },
+    { "symbol": "OGDC", "name": "Oil & Gas Development Company", "sector": "Oil and gas" },
+    { "symbol": "MARI", "name": "Mari Energies", "sector": "Oil and gas" },
+    { "symbol": "LUCK", "name": "Lucky Cement", "sector": "Cement" },
+    { "symbol": "FFC", "name": "Fauji Fertilizer", "sector": "Fertilizer" },
+    { "symbol": "HUBC", "name": "Hub Power Company", "sector": "Power" }
+  ],
+  "peers": {
+    "TRANSPORT": ["PIBTL", "PNSC", "PICT", "SLGL", "BLUEX"],
+    "TECHNOLOGY & COMMUNICATION": ["SYS"],
+    "COMMERCIAL BANKS": ["MEBL", "HBL"],
+    "OIL & GAS EXPLORATION COMPANIES": ["OGDC", "MARI"],
+    "CEMENT": ["LUCK"],
+    "FERTILIZER": ["FFC"],
+    "POWER GENERATION & DISTRIBUTION": ["HUBC"]
+  }
+}
