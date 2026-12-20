@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Khoj PSX — retail journey and statement reader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=companies2" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#/">
+      <span class="mark">K</span>
+      <span>
+        <strong>Khoj PSX</strong>
+        <small>PSX retail empowerment</small>
+      </span>
+    </a>
+    <nav>
+      <a href="#/" data-nav="home">Home</a>
+      <a href="#/journey" data-nav="journey">Journey</a>
+      <a href="#/reader" data-nav="reader">Statement reader</a>
+      <a href="#/trade" data-nav="trade">Paper desk</a>
+      <a href="#/architecture" data-nav="architecture">Architecture</a>
+    </nav>
+  </header>
+  <div class="company-bar">
+    <div class="company-pick">
+      <label for="company-filter">Company</label>
+      <input id="company-filter" type="search" placeholder="Filter PIBTL, SYS, MEBL" autocomplete="off" />
+      <select id="company-select" aria-label="Select company"></select>
+    </div>
+  </div>
+  <main id="app"></main>
+  <footer>
+    Educational demo using public pages from the PSX Data Portal. Not investment advice and not a live brokerage.
+  </footer>
+  <script src="/app.js?v=companies2"></script>
+</body>
+</html>

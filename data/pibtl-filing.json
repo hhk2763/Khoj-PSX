@@ -1,0 +1,51 @@
+{
+  "symbol": "PIBTL",
+  "source": {
+    "title": "FINANCIAL RESULTS FOR THE QUARTER ENDED SEPTEMBER 30, 2026",
+    "announced": "Oct 27, 2026",
+    "pdf": "https://dps.psx.com.pk/download/document/287105.pdf",
+    "quarterlyReportPdf": "https://dps.psx.com.pk/download/document/287885.pdf",
+    "unit": "Rupees in thousand, except EPS",
+    "basis": "Un-audited condensed interim financial statements"
+  },
+  "incomeStatement": {
+    "period": "Quarter ended September 30, 2026",
+    "compare": "Quarter ended September 30, 2025",
+    "revenue": { "current": 5120280, "prior": 3980142 },
+    "costOfServices": { "current": -3339619, "prior": -2694983 },
+    "grossProfit": { "current": 1780661, "prior": 1285160 },
+    "adminExpenses": { "current": -388788, "prior": -339887 },
+    "otherIncome": { "current": 28766, "prior": 8623 },
+    "financeCost": { "current": -127979, "prior": -289135 },
+    "profitBeforeTax": { "current": 1291660, "prior": 683338 },
+    "taxation": { "current": -481207, "prior": -66818 },
+    "netProfit": { "current": 810453, "prior": 616520 },
+    "eps": { "current": 0.45, "prior": 0.35 }
+  },
+  "balanceSheet": {
+    "asOf": "September 30, 2026",
+    "compare": "June 30, 2026",
+    "propertyPlantEquipment": { "current": 19253865, "prior": 19574688 },
+    "cashAndBank": { "current": 1316243, "prior": 1282231 },
+    "currentAssets": { "current": 10974471, "prior": 10103795 },
+    "totalAssets": { "current": 31212269, "prior": 30816719 },
+    "issuedCapital": { "current": 17860928, "prior": 17860928 },
+    "totalEquity": { "current": 19647579, "prior": 18837126 },
+    "longTermFinancing": { "current": 2321694, "prior": 2315578 },
+    "currentMaturityOfLongTermFinancing": { "current": 1180800, "prior": 1180800 },
+    "currentLiabilities": { "current": 9172033, "prior": 9598437 },
+    "totalEquityAndLiabilities": { "current": 31212269, "prior": 30816719 }
+  },
+  "cashFlow": {
+    "period": "Quarter ended September 30, 2026",
+    "compare": "Quarter ended September 30, 2025",
+    "operatingCashFlow": { "current": 855293, "prior": 686987 },
+    "cashAtBeginning": { "current": 819281, "prior": 285503 },
+    "cashAtEnd": { "current": 1316243, "prior": 886839 }
+  },
+  "notes": [
+    "No cash dividend, bonus shares, or right shares were recommended with the September 30, 2026 results.",
+    "The board meeting that approved these results was held on October 27, 2026.",
+    "Figures are transcribed from the PSX-hosted results PDF. DPS standardized financials can differ slightly from the as-reported filing."
+  ]
+}
