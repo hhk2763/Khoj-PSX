@@ -221,7 +221,7 @@ function home() {
       <article class="card">
         <div class="kicker">Also in Khoj PSX</div>
         <h2>Guided PSX journey</h2>
-        <p>Goal profiling against KSE-100 style sectors, short lessons on dividends and ETFs, paper trading, how to open a real account online with StocksPK, then a rehearsed first order.</p>
+        <p>Open a real account online with StocksPK, learn four basics, practise with virtual cash, then place your first order with a checklist.</p>
       </article>
       <article class="card">
         <div class="kicker">Also in Khoj PSX</div>
@@ -232,101 +232,9 @@ function home() {
   `;
 }
 
-function journey() {
-  setNav("journey");
-  const step = state.journey.step || 1;
-  app.innerHTML = `
-    <section class="hero">
-      <div class="kicker">Pillar 01 · Entry and confidence</div>
-      <h1>Zero to first trade in five steps</h1>
-      <p class="lede">Practice on ${escapeHtml(state.symbol)}’s latest PSX quote. Paper fills stay in this browser. Nothing here places a real order.</p>
-      <div class="steps">
-        ${[
-          [1, "Goal", "Profile"],
-          [2, "Learn", "Notes"],
-          [3, "Paper", "Practice"],
-          [4, "Account", "Open online"],
-          [5, "Order", "Checklist"]
-        ].map(([n, title, detail]) => `<button data-step="${n}" class="${n === step ? "active" : ""}"><span>0${n}</span><div><strong>${title}</strong><small>${detail}</small></div></button>`).join("")}
-      </div>
-      <div id="journey-body" class="journey-panel"></div>
-    </section>
-  `;
-  document.querySelectorAll(".steps button").forEach((btn) => {
-    btn.onclick = () => { state.journey.step = Number(btn.dataset.step); saveJourney(); journey(); };
-  });
-  renderStep(step);
-}
-
-function renderStep(step) {
-  const body = document.getElementById("journey-body");
-  if (step === 1) {
-    body.innerHTML = `
-      <h2>Goal profiling</h2>
-      <p>Match risk appetite to sectors that commonly sit inside the KSE-100 conversation. This is a learning map, not a stock tip.</p>
-      <div class="choice">
-        <label><input type="radio" name="risk" value="careful" ${state.journey.risk === "careful" ? "checked" : ""}/><div><strong>Careful</strong><span>I care more about not losing money than about a fast gain. Prefer steadier cash businesses and broad exposure.</span></div></label>
-        <label><input type="radio" name="risk" value="balanced" ${state.journey.risk === "balanced" ? "checked" : ""}/><div><strong>Balanced</strong><span>I can sit through a down year if the business still earns.</span></div></label>
-        <label><input type="radio" name="risk" value="bold" ${state.journey.risk === "bold" ? "checked" : ""}/><div><strong>Bold</strong><span>I accept large price swings, including a 30% fall.</span></div></label>
-      </div>
-      <div class="actions"><button class="btn" id="save-risk">Save profile</button></div>
-      <div id="risk-out" class="section"></div>
-    `;
-    document.getElementById("save-risk").onclick = () => {
-      const picked = document.querySelector("input[name=risk]:checked");
-      if (!picked) return;
-      state.journey.risk = picked.value;
-      state.journey.step = 2;
-      saveJourney();
-      journey();
-    };
-    if (state.journey.risk) showRisk();
-  }
-  if (step === 2) {
-    body.innerHTML = `
-      <h2>Interactive learning</h2>
-      <div class="grid two lesson-grid">
-        <article class="card"><h3>Dividends</h3><p>A cash dividend is a share of profit paid to shareholders. It is not guaranteed. ${state.symbol === "PIBTL" ? "PIBTL’s 27 Oct 2026 results marked cash dividend, bonus, and right shares as nil." : `Check ${escapeHtml(state.symbol)}’s latest results announcement before expecting a payout.`}</p></article>
-        <article class="card"><h3>ETFs</h3><p>An exchange-traded fund holds a basket. One purchase can spread company-specific risk that a single name such as ${escapeHtml(state.symbol)} cannot.</p></article>
-        <article class="card"><h3>LDCP and circuit breakers</h3><p>LDCP is the last day’s closing price. Circuit breakers cap how far a share may move in a session. ${escapeHtml(state.symbol)}’s quote page shows both.</p></article>
-        <article class="card"><h3>P/E in one line</h3><p>P/E is price divided by earnings per share. ${escapeHtml(state.symbol)}’s DPS page shows trailing P/E from unconsolidated financials. Compare it with sector peers before treating it as cheap.</p></article>
-      </div>
-      <div class="actions"><button class="btn" id="learned">I have read these four notes</button></div>
-    `;
-    document.getElementById("learned").onclick = () => {
-      state.journey.learned = true;
-      state.journey.step = 3;
-      saveJourney();
-      journey();
-    };
-  }
-  if (step === 3) {
-    body.innerHTML = `<h2>Paper trading</h2><p>Use the paper desk to buy or sell ${escapeHtml(state.symbol)} with virtual cash at the latest DPS price.</p><div class="actions"><a class="btn" href="#/trade">Open paper desk</a></div>`;
-  }
-  if (step === 4) renderAccountStep(body);
-  if (step === 5) {
-    body.innerHTML = `
-      <h2>Guided first order</h2>
-      <p>Your broker account and CDC sub-account are ready. Rehearse the ticket here, then place the real order only in your broker’s app.</p>
-      <ol class="order-list">
-        <li>Confirm you are using money you can leave invested.</li>
-        <li>Read the latest ${escapeHtml(state.symbol)} quote: price, LDCP, and circuit breaker.</li>
-        <li>Open the statement reader and check profit, margin, debt, and cash.</li>
-        <li>Choose a quantity whose cost fits the cash you planned to use.</li>
-        <li>Place the live order only in your broker’s app, during market hours.</li>
-        <li>Match the CDC SMS or email for the trade against your broker’s trade confirmation.</li>
-      </ol>
-      <article class="card section">
-        <h3>What a trade costs</h3>
-        <p>Each buy or sell carries your broker’s commission plus small exchange, CDC, NCCPL and SECP charges and taxes. Rates differ by broker, so ask for the broker’s rate card before your first order. When you sell at a profit, capital gains tax is worked out and collected through NCCPL, not paid by you separately.</p>
-      </article>
-      <div class="actions"><a class="btn" href="#/reader">Review ${escapeHtml(state.symbol)} first</a><a class="btn secondary" href="#/trade">Rehearse on the paper desk</a></div>
-    `;
-  }
-}
-
-/* Step 4: opening a real account. Facts last checked 20 Dec 2026 against the
-   sources listed in ACCOUNT_SOURCES. Re-check them when rules change. */
+/* Journey: open a real account first, then learn, practise and place a first
+   order. Account facts last checked 20 Dec 2026 against ACCOUNT_SOURCES.
+   Re-check them when rules change. */
 const ACCOUNT_CHECKED = "20 Dec 2026";
 const ACCOUNT_SOURCES = [
   ["SECP: StocksPK launch (10 Dec 2026)", "https://www.secp.gov.pk/media-center/event-gallery/stockspk-launched-to-simplify-stock-market-access-and-expand-investor-participation/"],
@@ -344,126 +252,223 @@ const ACCOUNT_DOCS = {
   pakistan: [
     ["cnic", "Your valid CNIC"],
     ["bank", "A bank account in your own name"],
-    ["phone", "A mobile number and email that you control"],
-    ["income", "Proof of income or source of money (normal account only, not Sahulat)"]
+    ["phone", "A mobile number and email you control"],
+    ["income", "Proof of income (normal account only)"]
   ],
   abroad: [
     ["rda", "An active Roshan Digital Account"],
     ["nicop", "Your CNIC or NICOP and passport"],
-    ["email", "An email you check, for the CDC account package"]
+    ["email", "An email you check, for the CDC package"]
   ]
 };
+const ACCOUNT_STEPS = {
+  pakistan: [
+    ["Install StocksPK", "Get SECP’s official app from your phone’s app store. Fake apps copy real names, so check it is the SECP app before you sign up."],
+    ["Do your KYC once", "Create your digital profile and verify yourself with your CNIC. No paper forms."],
+    ["Pick an account type and brokers", "Choose Sahulat or normal (compare them below), then apply to one or more licensed brokers from the app."],
+    ["Track your application", "Upload anything a broker asks for and follow the status in the app."],
+    ["Your account opens", "The broker opens your trading account and a CDC sub-account, where your shares are held in your name. You also get a UIN, your ID with NCCPL, the clearing company."],
+    ["Add money and trade", "Send money only from your own bank account to the broker’s company account, then trade in the broker’s app."]
+  ],
+  abroad: [
+    ["Open a Roshan Digital Account", "Open one with a participating Pakistani bank, or log in to the one you have."],
+    ["Choose Roshan Equity Investment", "Select it in the bank’s portal or app, pick a broker from the bank’s list and accept the terms."],
+    ["Get your CDC package", "CDC emails your broker account, UIN, custody account and CDC web login, usually within 24 hours."],
+    ["Add money and trade", "Move money from your Roshan Digital Account to the CDC account, then start trading."]
+  ]
+};
+const JOURNEY_STEPS = [
+  [1, "Open account", "Online, via StocksPK", "account"],
+  [2, "Learn", "Four short notes", "learned"],
+  [3, "Practise", "Paper desk", "practised"],
+  [4, "First order", "Checklist", "ordered"]
+];
 
 function extLink(label, url) {
   return `<a class="src" href="${url}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
 }
 
+function journey() {
+  setNav("journey");
+  let step = Number(state.journey.step) || 1;
+  if (step < 1 || step > JOURNEY_STEPS.length || state.journey.v !== 2) {
+    // Older saves used a five-step layout that started with a goal profile.
+    state.journey = { v: 2, step: 1, where: state.journey.where, docs: state.journey.docs };
+    step = 1;
+    saveJourney();
+  }
+  const doneCount = JOURNEY_STEPS.filter(([, , , key]) => state.journey[key]).length;
+  app.innerHTML = `
+    <section class="hero journey-hero">
+      <div class="kicker">Journey</div>
+      <h1>From zero to your first real trade</h1>
+      <p class="lede">Open a real account online, learn the basics, practise with virtual cash, then place your first order with a checklist.</p>
+      <div class="progress-line"><span style="width:${(doneCount / JOURNEY_STEPS.length) * 100}%"></span></div>
+      <p class="muted progress-label">${doneCount} of ${JOURNEY_STEPS.length} steps done</p>
+      <div class="steps">
+        ${JOURNEY_STEPS.map(([n, title, detail, key]) => `<button data-step="${n}" class="${n === step ? "active" : ""} ${state.journey[key] ? "done" : ""}"><span>${state.journey[key] ? "✓" : n}</span><div><strong>${title}</strong><small>${detail}</small></div></button>`).join("")}
+      </div>
+    </section>
+    <section id="journey-body" class="journey-panel"></section>
+  `;
+  document.querySelectorAll(".steps button").forEach((btn) => {
+    btn.onclick = () => goStep(Number(btn.dataset.step));
+  });
+  renderStep(step);
+}
+
+function goStep(n, mark) {
+  if (mark) state.journey[mark] = true;
+  state.journey.step = n;
+  saveJourney();
+  journey();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderStep(step) {
+  const body = document.getElementById("journey-body");
+  if (step === 1) return renderAccountStep(body);
+  if (step === 2) {
+    body.innerHTML = `
+      <div class="step-head"><span class="step-num">02</span><div><h2>Learn the basics</h2><p class="muted">Four ideas you will see on every PSX screen.</p></div></div>
+      <div class="grid lesson-grid">
+        <article class="card lesson"><div class="lesson-icon">Rs</div><h3>Dividends</h3><p>A cash dividend is a share of profit paid to shareholders. It is not guaranteed. ${state.symbol === "PIBTL" ? "PIBTL’s 27 Oct 2026 results marked cash dividend, bonus, and right shares as nil." : `Check ${escapeHtml(state.symbol)}’s latest results announcement before expecting a payout.`}</p></article>
+        <article class="card lesson"><div class="lesson-icon">▦</div><h3>ETFs</h3><p>An exchange-traded fund holds a basket. One purchase can spread company-specific risk that a single name such as ${escapeHtml(state.symbol)} cannot.</p></article>
+        <article class="card lesson"><div class="lesson-icon">⇅</div><h3>LDCP and circuit breakers</h3><p>LDCP is the last day’s closing price. Circuit breakers cap how far a share may move in a session. ${escapeHtml(state.symbol)}’s quote page shows both.</p></article>
+        <article class="card lesson"><div class="lesson-icon">÷</div><h3>P/E in one line</h3><p>P/E is price divided by earnings per share. ${escapeHtml(state.symbol)}’s DPS page shows trailing P/E from unconsolidated financials. Compare it with sector peers before treating it as cheap.</p></article>
+      </div>
+      <div class="actions"><button class="btn" id="learned">I have read these, next step</button></div>
+    `;
+    document.getElementById("learned").onclick = () => goStep(3, "learned");
+  }
+  if (step === 3) {
+    body.innerHTML = `
+      <div class="step-head"><span class="step-num">03</span><div><h2>Practise with virtual cash</h2><p class="muted">The paper desk copies the screen Pakistani brokers use. Nothing there places a real order.</p></div></div>
+      <div class="grid three section">
+        <article class="card stat"><strong>Rs 100,000</strong><span>virtual cash to start</span></article>
+        <article class="card stat"><strong>Live price</strong><span>${escapeHtml(state.symbol)} at the latest PSX quote</span></article>
+        <article class="card stat"><strong>Tips on every box</strong><span>Bid, Ask, LDCP, order types</span></article>
+      </div>
+      <div class="actions"><a class="btn" id="open-desk" href="#/trade">Open paper desk</a><button class="btn secondary" id="practised">I have practised, next step</button></div>
+    `;
+    document.getElementById("open-desk").onclick = () => { state.journey.practised = true; saveJourney(); };
+    document.getElementById("practised").onclick = () => goStep(4, "practised");
+  }
+  if (step === 4) {
+    body.innerHTML = `
+      <div class="step-head"><span class="step-num">04</span><div><h2>Your first real order</h2><p class="muted">Go through this list, then place the order only in your broker’s app.</p></div></div>
+      <ol class="check-list section">
+        <li>Confirm you are using money you can leave invested.</li>
+        <li>Read the latest ${escapeHtml(state.symbol)} quote: price, LDCP, and circuit breaker.</li>
+        <li>Open the statement reader and check profit, margin, debt, and cash.</li>
+        <li>Choose a quantity whose cost fits the cash you planned to use.</li>
+        <li>Place the live order only in your broker’s app, during market hours.</li>
+        <li>Match the CDC SMS or email for the trade against your broker’s trade confirmation.</li>
+      </ol>
+      <article class="card section note-card">
+        <h3>What a trade costs</h3>
+        <p>Each buy or sell carries your broker’s commission plus small exchange, CDC, NCCPL and SECP charges and taxes. Rates differ by broker, so ask for the rate card before your first order. When you sell at a profit, capital gains tax is worked out and collected through NCCPL.</p>
+      </article>
+      <div class="actions"><a class="btn" href="#/reader">Review ${escapeHtml(state.symbol)} first</a><a class="btn secondary" href="#/trade">Rehearse on the paper desk</a><button class="btn secondary" id="ordered">${state.journey.ordered ? "Done ✓" : "Mark journey complete"}</button></div>
+    `;
+    document.getElementById("ordered").onclick = () => goStep(4, "ordered");
+  }
+}
+
 function renderAccountStep(body) {
-  const where = state.journey.where || "";
+  const where = state.journey.where === "abroad" ? "abroad" : "pakistan";
   const docs = state.journey.docs || {};
-  const pakistan = `
-    <article class="card section highlight">
-      <div class="kicker">Recommended · new in Dec 2026</div>
-      <h3>Open your account with StocksPK</h3>
-      <p>StocksPK is the official app SECP launched on 10 December 2026 with PSX, CDC and NCCPL. You do your KYC once, then apply to one or more brokers from the same app, with no paperwork. CDC says this cuts account opening from days to minutes.</p>
-      <ol class="order-list">
-        <li>Install StocksPK from your phone’s app store. SECP has warned about fake apps copying real names, so check it is the official SECP app before you sign up.</li>
-        <li>Create your digital profile and finish KYC with your CNIC.</li>
-        <li>Pick the account type (Sahulat or normal, see below) and apply to one or more licensed brokers.</li>
-        <li>Upload any documents the broker asks for and track the application in the app.</li>
-        <li>The broker opens your trading account and a CDC sub-account, where your shares are held. You also get a UIN, your ID with NCCPL, the clearing company.</li>
-        <li>Send money only from your own bank account to the broker’s company account. Then trade in the broker’s app.</li>
-      </ol>
-    </article>
-    <div class="grid two section account-types">
-      <article class="card">
-        <h3>Sahulat account</h3>
-        <p>Made for first-time investors. Only your CNIC is needed, with no salary slip or bank statement. You can invest up to Rs3 million, can hold Sahulat accounts with more than one broker (one per broker), and cannot use margin or borrowing. You can switch to a normal account later.</p>
-      </article>
-      <article class="card">
-        <h3>Normal account</h3>
-        <p>The full account, with the Standardized Account Opening Form. The broker asks about your income and source of money. No investment cap, and margin products are allowed. Most beginners do not need these on day one.</p>
-      </article>
-    </div>
-    <p class="muted section">StocksPK not working for you? Most brokers also open accounts online on their own websites. ${extLink("PSX lists brokers that offer online opening", "https://www.psx.com.pk/psx/online-accounts-opening")}.</p>
-    ${state.journey.risk === "careful" ? `<article class="card section"><h3>Not ready for shares yet?</h3><p>InvestPak, the State Bank’s app launched in July 2026, lets you put money into government securities from Rs5,000, with no branch visit. It is a steadier first step that fits a careful profile. ${extLink("investpak.sbp.org.pk", "https://investpak.sbp.org.pk")}</p></article>` : ""}
-  `;
-  const abroad = `
-    <article class="card section highlight">
-      <div class="kicker">For overseas Pakistanis</div>
-      <h3>Roshan Digital Account, then Roshan Equity Investment</h3>
-      <ol class="order-list">
-        <li>Open a Roshan Digital Account with a participating Pakistani bank, or log in to the one you have.</li>
-        <li>Choose the Roshan Equity Investment option in the bank’s portal or app.</li>
-        <li>Pick a broker from the bank’s list and accept the terms.</li>
-        <li>CDC emails an account package within about 24 hours: your broker account, UIN, custody account and CDC web login.</li>
-        <li>Move money from your Roshan Digital Account to the CDC account, then start trading.</li>
-      </ol>
-    </article>
-  `;
-  const list = ACCOUNT_DOCS[where] || [];
+  const list = ACCOUNT_DOCS[where];
+  const ready = list.filter(([id]) => docs[id]).length;
+  const steps = ACCOUNT_STEPS[where];
+  const intro = where === "pakistan"
+    ? `<div class="badge-row"><span class="badge">Official · SECP</span><span class="badge soft">New · 10 Dec 2026</span><span class="badge soft">Paperless</span></div>
+       <h2>Open your account with StocksPK</h2>
+       <p>StocksPK is the app SECP launched with PSX, CDC and NCCPL. You do your KYC once and apply to one or more brokers from the same app. CDC says this cuts account opening from days to minutes.</p>`
+    : `<div class="badge-row"><span class="badge">For overseas Pakistanis</span><span class="badge soft">Roshan Digital Account</span></div>
+       <h2>Invest through Roshan Equity Investment</h2>
+       <p>If you live abroad, your Roshan Digital Account is the door to PSX. The bank, CDC and your broker set up the rest online.</p>`;
   body.innerHTML = `
-    <h2>Open your real account</h2>
-    <p>To buy real shares you need a licensed broker and a CDC sub-account where your shares are kept in your name. This step shows the official way to open one online.</p>
-    <div class="choice">
-      <label><input type="radio" name="where" value="pakistan" ${where === "pakistan" ? "checked" : ""}/><div><strong>I live in Pakistan</strong><span>Open through StocksPK, SECP’s new app, or directly with a broker.</span></div></label>
-      <label><input type="radio" name="where" value="abroad" ${where === "abroad" ? "checked" : ""}/><div><strong>I live abroad</strong><span>Invest through a Roshan Digital Account.</span></div></label>
+    <div class="step-head"><span class="step-num">01</span><div><h2>Open your real account</h2><p class="muted">To buy real shares you need a licensed broker and a CDC sub-account where your shares are kept in your name.</p></div></div>
+    <div class="segmented" role="tablist">
+      <button data-where="pakistan" class="${where === "pakistan" ? "on" : ""}">I live in Pakistan</button>
+      <button data-where="abroad" class="${where === "abroad" ? "on" : ""}">I live abroad</button>
     </div>
-    ${where === "pakistan" ? pakistan : where === "abroad" ? abroad : ""}
-    ${list.length ? `
-      <article class="card section">
+    <div class="account-top section">
+      <article class="card feature">
+        ${intro}
+        <ol class="timeline">
+          ${steps.map(([title, text], i) => `<li><span class="dot">${i + 1}</span><div><strong>${escapeHtml(title)}</strong><p>${escapeHtml(text)}</p></div></li>`).join("")}
+        </ol>
+      </article>
+      <aside class="card ready-card">
         <h3>Keep these ready</h3>
+        <div class="meter"><span style="width:${(ready / list.length) * 100}%"></span></div>
+        <p class="muted small">${ready} of ${list.length} ready</p>
         <div class="doc-list">
           ${list.map(([id, label]) => `<label><input type="checkbox" data-doc="${id}" ${docs[id] ? "checked" : ""}/> ${escapeHtml(label)}</label>`).join("")}
         </div>
+      </aside>
+    </div>
+    ${where === "pakistan" ? `
+      <article class="card section">
+        <h3>Which account should I pick?</h3>
+        <div class="table-wrap">
+          <table class="compare">
+            <thead><tr><th></th><th>Sahulat <span class="badge">Best to start</span></th><th>Normal</th></tr></thead>
+            <tbody>
+              <tr><th>Made for</th><td>First-time investors</td><td>Experienced investors</td></tr>
+              <tr><th>Documents</th><td>CNIC only, no salary slip or bank statement</td><td>Full account form with income and source of money</td></tr>
+              <tr><th>How much</th><td>Up to Rs3 million</td><td>No cap</td></tr>
+              <tr><th>Margin or borrowing</th><td>Not allowed</td><td>Allowed</td></tr>
+              <tr><th>More than one broker</th><td>Yes, one Sahulat account per broker</td><td>Yes</td></tr>
+              <tr><th>Switch later</th><td>Upgrade to normal any time</td><td>n/a</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small">StocksPK not working for you? Most brokers also open accounts online on their own websites. ${extLink("PSX lists brokers that offer online opening", "https://www.psx.com.pk/psx/online-accounts-opening")}.</p>
+      </article>` : ""}
+    <div class="grid three section info-cards">
+      <article class="card warn">
+        <h3>Check your broker before you pay</h3>
+        <ul>
+          <li>Find it on ${extLink("PSX’s licensed broker list", "https://www.psx.com.pk/psx/resources-and-tools/TREC-Holders")}.</li>
+          <li>Pay only into the broker’s company account, never a person.</li>
+          <li>Ignore groups and apps that promise fixed profits. SECP has ${extLink("warned about fake apps", "https://www.secp.gov.pk/wp-content/uploads/2025/12/Press-Release-SECP-Warns-Public-against-Fraudulent-Trading-Platforms-Impersonating-Licensed-Brokers.pdf")}.</li>
+        </ul>
       </article>
-      <div class="grid two section">
-        <article class="card">
-          <h3>Check your broker before you pay</h3>
-          <ul class="order-list">
-            <li>Find the broker on ${extLink("PSX’s list of licensed brokers", "https://www.psx.com.pk/psx/resources-and-tools/TREC-Holders")}.</li>
-            <li>Pay only into the broker’s company account, never to a person.</li>
-            <li>Ignore WhatsApp or Telegram groups and apps that promise fixed profits. SECP has ${extLink("warned about fake apps", "https://www.secp.gov.pk/wp-content/uploads/2025/12/Press-Release-SECP-Warns-Public-against-Fraudulent-Trading-Platforms-Impersonating-Licensed-Brokers.pdf")} that copy real brokers’ names.</li>
-          </ul>
-        </article>
-        <article class="card">
-          <h3>After your account opens</h3>
-          <ul class="order-list">
-            <li>CDC sends you an SMS or email for every movement of your shares. Match each one with your broker’s trade confirmation.</li>
-            <li>Keep the periodic statements from your broker and from CDC.</li>
-            <li>If something looks wrong, complain to the broker first, then to ${extLink("SECP", "https://secp.gov.pk/for-investors/complaints/")}.</li>
-          </ul>
-        </article>
-      </div>
-      <div class="actions"><button class="btn" id="account-done">My account is open, next step</button><a class="btn secondary" href="#/trade">Keep practising first</a></div>
-    ` : ""}
+      <article class="card">
+        <h3>After your account opens</h3>
+        <ul>
+          <li>CDC sends an SMS or email for every movement of your shares. Match each with your broker’s confirmation.</li>
+          <li>Keep the statements from your broker and CDC.</li>
+          <li>Something wrong? Complain to the broker first, then to ${extLink("SECP", "https://secp.gov.pk/for-investors/complaints/")}.</li>
+        </ul>
+      </article>
+      <article class="card calm">
+        <h3>Not ready for shares yet?</h3>
+        <p>InvestPak, the State Bank’s app from July 2026, lets you put money into government securities from Rs5,000 with no branch visit. It is a steadier place to start. ${extLink("investpak.sbp.org.pk", "https://investpak.sbp.org.pk")}</p>
+      </article>
+    </div>
+    <div class="actions"><button class="btn" id="account-done">${state.journey.account ? "Account open ✓ · next step" : "My account is open, next step"}</button><button class="btn secondary" id="account-later">I will open it later, start learning</button></div>
     <details class="sources section">
       <summary>Sources · last checked ${ACCOUNT_CHECKED}</summary>
-      <p class="muted">Rules and limits change. Check these official pages before you rely on a number here.</p>
+      <p class="muted small">Rules and limits change. Check these official pages before you rely on a number here.</p>
       <ul>${ACCOUNT_SOURCES.map(([label, url]) => `<li>${extLink(label, url)}</li>`).join("")}</ul>
     </details>
   `;
-  body.querySelectorAll("input[name=where]").forEach((input) => {
-    input.onchange = () => { state.journey.where = input.value; saveJourney(); renderAccountStep(body); };
+  body.querySelectorAll("[data-where]").forEach((btn) => {
+    btn.onclick = () => { state.journey.where = btn.dataset.where; saveJourney(); renderAccountStep(body); };
   });
   body.querySelectorAll("input[data-doc]").forEach((input) => {
     input.onchange = () => {
       state.journey.docs = { ...(state.journey.docs || {}), [input.dataset.doc]: input.checked };
       saveJourney();
+      renderAccountStep(body);
     };
   });
-  const done = body.querySelector("#account-done");
-  if (done) done.onclick = () => { state.journey.account = true; state.journey.step = 5; saveJourney(); journey(); };
-}
-
-function showRisk() {
-  const map = {
-    careful: "Learning map: broad exposure, dividend-paying large companies, and a smaller single-stock sleeve. A single company can swing hard, so it stays outside a careful first allocation.",
-    balanced: `Learning map: a core of larger KSE-100 sectors, plus one researched company. ${state.symbol} can be studied here after the quote, profit, and peer P/E are read.`,
-    bold: `Learning map: cyclical and price-volatile sectors can fit a bold profile only after the filing is read. ${state.symbol} is a study case, not a recommendation.`
-  };
-  const out = document.getElementById("risk-out");
-  if (out) out.innerHTML = `<article class="card"><strong>${state.journey.risk[0].toUpperCase()}${state.journey.risk.slice(1)} profile</strong><p>${map[state.journey.risk]}</p></article>`;
+  body.querySelector("#account-done").onclick = () => goStep(2, "account");
+  body.querySelector("#account-later").onclick = () => goStep(2);
 }
 
 function bars(series, label) {
@@ -605,7 +610,7 @@ function architecture() {
         <div class="arrow">asks for a symbol, a lesson, or a question</div>
         <div class="lane"><h3>Khoj PSX server</h3><div class="nodes">
           <div class="node"><strong>API</strong>/api/company, /api/reader, /api/ask</div>
-          <div class="node"><strong>Journey rules</strong>Risk profile to sector map</div>
+          <div class="node"><strong>Journey</strong>Account opening guide, lessons, first-order checklist</div>
           <div class="node"><strong>Paper ledger</strong>Virtual cash and fills in the browser</div>
         </div></div>
         <div class="arrow">fetches and parses public pages</div>
