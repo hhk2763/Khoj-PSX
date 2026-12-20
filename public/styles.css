@@ -567,3 +567,9 @@ nav a.nav-feature em {
 .byok-form label.byok-remember { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 .byok-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .byok-get { color: var(--green-2); text-decoration: underline; }
+
+/* Home hero: headline and paragraph share one measure */
+.hero.home-hero { text-align: center; padding: 48px 36px; }
+.hero-title { max-width: 26ch; margin: 8px auto 0; }
+.hero-lede { max-width: 60ch; margin: 16px auto 0; font-size: 1.2rem; }
+.home-hero .actions { justify-content: center; }

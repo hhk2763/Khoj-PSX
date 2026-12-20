@@ -189,10 +189,10 @@ function setNav(name) {
 function home() {
   setNav("home");
   app.innerHTML = `
-    <section class="hero">
+    <section class="hero home-hero">
       <div class="kicker">Hackathon MVP · Democratizing PSX investing</div>
-      <h1>From a first PSX question to a filing you can actually read.</h1>
-      <p class="lede">Khoj PSX joins two products from the brief: a guided investment journey for new investors, and an AI statement reader that turns a chosen company’s public PSX page into plain-language notes with citations. PIBTL also includes the September 2026 results extract.</p>
+      <h1 class="hero-title">From a first PSX question to a filing you can actually read.</h1>
+      <p class="lede hero-lede">Pick any PSX company and our AI statement reader turns its numbers into a 30-second brief, with a health score, red flags and peer P/E, all linked to the source. New to investing? Follow the guided journey, then practice on the paper desk with virtual cash.</p>
       <div class="actions">
         <a class="btn" href="#/journey">Start the journey</a>
         <a class="btn secondary" href="#/architecture">See the architecture</a>
