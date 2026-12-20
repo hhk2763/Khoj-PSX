@@ -101,9 +101,22 @@ function home() {
       <p class="lede">Khoj PSX joins two products from the brief: a guided investment journey for new investors, and an AI statement reader that turns a chosen company’s public PSX page into plain-language notes with citations. PIBTL also includes the September 2026 results extract.</p>
       <div class="actions">
         <a class="btn" href="#/journey">Start the journey</a>
-        <a class="btn secondary" href="#/reader">Read ${escapeHtml(state.symbol)}</a>
-        <a class="btn amber" href="#/architecture">See the architecture</a>
+        <a class="btn secondary" href="#/architecture">See the architecture</a>
       </div>
+    </section>
+    <section class="spotlight section">
+      <div class="spotlight-copy">
+        <div class="kicker">Main feature · AI statement reader</div>
+        <h2>Read any PSX company in 30 seconds.</h2>
+        <p>Pick a company in the bar above and the reader turns its public PSX page into a plain-language brief, a health score, red-flag alerts, and a peer P/E table. Then ask it questions in plain English. Every answer links back to its source.</p>
+        <a class="btn amber big" href="#/reader">Open the statement reader for ${escapeHtml(state.symbol)}</a>
+      </div>
+      <ul class="spotlight-list">
+        <li><strong>30-second summary</strong><span>What the latest numbers say, written by the language model</span></li>
+        <li><strong>Health score</strong><span>Profit, margins, cash flow, leverage and P/E in one reading aid</span></li>
+        <li><strong>Red-flag alerts</strong><span>What deserves a second look, with citations</span></li>
+        <li><strong>Ask the report</strong><span>Plain-English answers about sales, debt, cash and dividends</span></li>
+      </ul>
     </section>
     <section class="grid three section">
       <article class="card"><div class="kicker">Problem</div><h3>Intimidating onboarding</h3><p>Broker screens, CDC steps, and market jargon stop curious savers before a first order.</p></article>
@@ -112,14 +125,14 @@ function home() {
     </section>
     <section class="grid two section">
       <article class="card">
-        <div class="kicker">Idea 01</div>
+        <div class="kicker">Also in Khoj PSX</div>
         <h2>Guided PSX journey</h2>
         <p>Goal profiling against KSE-100 style sectors, short lessons on dividends and ETFs, paper trading, then a rehearsed first order.</p>
       </article>
       <article class="card">
-        <div class="kicker">Idea 02</div>
-        <h2>AI statement reader</h2>
-        <p>30-second summary, red-flag checks, sector-peer comparison, and ask-the-report answers tied to the DPS page or the filing PDF.</p>
+        <div class="kicker">Also in Khoj PSX</div>
+        <h2>Paper desk</h2>
+        <p>Practice buying and selling with Rs 100,000 of virtual cash at the latest PSX price. Nothing here places a real order.</p>
       </article>
     </section>
   `;
@@ -241,8 +254,8 @@ async function reader() {
     const h = note.highlights;
     const topLabel = h.salesLabel || "Sales";
     app.innerHTML = `
-      <section class="hero">
-        <div class="kicker">Pillar 02 · Intelligence and clarity</div>
+      <section class="hero reader-hero">
+        <div class="kicker">AI statement reader · Main feature</div>
         <h1>${company.symbol} statement reader</h1>
         <p class="lede">${escapeHtml(company.name)} · ${escapeHtml(company.sector)} · quote as of ${escapeHtml(company.asOf)}. Source: <a href="${company.sourceUrl}" target="_blank" rel="noreferrer">dps.psx.com.pk/company/${escapeHtml(company.symbol)}</a>${company.live ? "" : " · showing the cached portal snapshot because the live fetch failed"}.</p>
         <div class="grid four section">
@@ -456,6 +469,32 @@ async function route() {
 }
 
 window.addEventListener("hashchange", route);
-document.getElementById("company-filter").addEventListener("input", renderPicker);
-document.getElementById("company-select").addEventListener("change", (event) => setSymbol(event.target.value));
+function openReader(symbol) {
+  if (location.hash.replace(/^#/, "").startsWith("/reader")) return setSymbol(symbol);
+  const next = String(symbol || state.symbol).toUpperCase();
+  if (next !== state.symbol) { state.symbol = next; state.reader = null; localStorage.setItem("khoj-symbol", next); }
+  renderPicker();
+  location.hash = "#/reader";
+}
+function onHome() {
+  const hash = location.hash.replace(/^#/, "");
+  return !hash || hash === "/";
+}
+const filterInput = document.getElementById("company-filter");
+filterInput.addEventListener("input", renderPicker);
+filterInput.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  const query = filterInput.value.trim().toLowerCase();
+  const match = !query ? selectedCompany()
+    : state.companies.find((item) => item.symbol.toLowerCase() === query)
+      || state.companies.find((item) => item.symbol.toLowerCase().includes(query) || item.name.toLowerCase().includes(query));
+  if (!match) return;
+  filterInput.value = "";
+  openReader(match.symbol);
+});
+document.getElementById("company-select").addEventListener("change", (event) => {
+  if (onHome()) openReader(event.target.value);
+  else setSymbol(event.target.value);
+});
 loadCompanies().then(route);
