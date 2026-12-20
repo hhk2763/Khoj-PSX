@@ -53,12 +53,12 @@ app.get("/api/reader/:symbol", async (req, res) => {
     const peers = await loadPeers(company);
     const reader = buildReader(company, peers);
     try {
-      const brief = await writeBrief(company, reader);
+      const brief = await writeBrief(company, reader, llm.userProviderFrom(req));
       reader.summary = brief.summary;
       reader.llm = brief.llm;
     } catch (err) {
-      reader.llm = { configured: true, error: err.message };
-      reader.summary = [`The LLM brief could not be written: ${err.message}`];
+      reader.llm = { configured: true, error: err.message, needsKey: Boolean(err.needsKey) };
+      reader.summary = [`The AI brief could not be written: ${err.message}`];
     }
     res.json({ company, reader });
   } catch (err) {
@@ -72,9 +72,9 @@ app.post("/api/ask", async (req, res) => {
     const company = await getCompany(symbol);
     const peers = await loadPeers(company);
     const reader = buildReader(company, peers);
-    res.json(await answerWithLlm(company, reader, req.body.question));
+    res.json(await answerWithLlm(company, reader, req.body.question, llm.userProviderFrom(req)));
   } catch (err) {
-    res.status(502).json({ error: err.message });
+    res.status(502).json({ error: err.message, needsKey: Boolean(err.needsKey) });
   }
 });
 
