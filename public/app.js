@@ -192,7 +192,7 @@ function home() {
     <section class="hero home-hero">
       <div class="kicker">Hackathon MVP · Democratizing PSX investing</div>
       <h1 class="hero-title">From a first PSX question to a filing you can actually read.</h1>
-      <p class="lede hero-lede">Pick any PSX company and our AI statement reader turns its numbers into a 30-second brief, with a health score, red flags and peer P/E, all linked to the source. New to investing? Follow the guided journey, then practice on the paper desk with virtual cash.</p>
+      <p class="lede hero-lede">Your first look at any PSX company, made simple. The AI statement reader explains the numbers, flags the risks and answers your questions. A guided journey and paper desk help you practice before you invest real money.</p>
       <div class="actions">
         <a class="btn" href="#/journey">Start the journey</a>
         <a class="btn secondary" href="#/architecture">See the architecture</a>
