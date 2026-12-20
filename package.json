@@ -1,0 +1,14 @@
+{
+  "name": "khoj-psx",
+  "version": "1.0.0",
+  "description": "Khoj PSX — retail empowerment and AI financial statement reader, demoed on PIBTL",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "express": "^4.21.2"
+  }
+}

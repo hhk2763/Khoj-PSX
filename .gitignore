@@ -1,0 +1,5 @@
+node_modules/
+_scrape/
+.cache/
+*.log
+.env

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: khoj-psx
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
