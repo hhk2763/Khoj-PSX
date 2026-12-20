@@ -556,3 +556,14 @@ nav a.nav-feature em {
   .desk-sym { font-size: 1.5rem; }
 }
 .tip.wide { width: auto; padding: 0 6px; border-radius: 99px; }
+
+/* Bring your own AI key */
+.byok { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: #fbfcfb; }
+.byok summary { cursor: pointer; font-weight: 600; color: var(--green-2); }
+.byok-reason { color: var(--alert); margin: 10px 0 0; }
+.byok-form { display: grid; gap: 10px; margin-top: 8px; }
+.byok-form label { display: grid; gap: 4px; font-weight: 600; font-size: 0.95rem; }
+.byok-form input, .byok-form select { padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-weight: 400; }
+.byok-form label.byok-remember { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.byok-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.byok-get { color: var(--green-2); text-decoration: underline; }

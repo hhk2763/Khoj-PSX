@@ -39,6 +39,98 @@ function signed(value) {
 function saveJourney() { localStorage.setItem("khoj-journey", JSON.stringify(state.journey)); }
 function saveBook() { localStorage.setItem("khoj-book", JSON.stringify(state.book)); }
 
+/* Bring your own AI key. The key lives only in this browser (session by
+   default, or this device if the visitor ticks "remember"). It is sent with
+   reader requests in headers and used only when the site's own key fails. */
+const LLM_STORE = "khoj-own-llm";
+const LLM_CHOICES = [
+  { id: "groq", label: "Groq (free key)", url: "https://console.groq.com/keys" },
+  { id: "gemini", label: "Google Gemini (free key)", url: "https://aistudio.google.com/apikey" },
+  { id: "openrouter", label: "OpenRouter", url: "https://openrouter.ai/keys" },
+  { id: "openai", label: "OpenAI", url: "https://platform.openai.com/api-keys" }
+];
+function ownLlm() {
+  try {
+    return JSON.parse(sessionStorage.getItem(LLM_STORE) || localStorage.getItem(LLM_STORE) || "null");
+  } catch (_err) {
+    return null;
+  }
+}
+function saveOwnLlm(value, remember) {
+  sessionStorage.removeItem(LLM_STORE);
+  localStorage.removeItem(LLM_STORE);
+  if (!value) return;
+  (remember ? localStorage : sessionStorage).setItem(LLM_STORE, JSON.stringify(value));
+}
+function llmHeaders() {
+  const own = ownLlm();
+  if (!own?.key) return {};
+  const headers = { "X-LLM-Provider": own.provider, "X-LLM-Key": own.key };
+  if (own.model) headers["X-LLM-Model"] = own.model;
+  return headers;
+}
+function llmCredit(info) {
+  if (!info?.configured || info.error) return "";
+  const who = info.source === "visitor" ? `your ${escapeHtml(info.provider)} key` : escapeHtml(info.provider);
+  return `Written by ${who} · ${escapeHtml(info.model)}${info.fallback ? " (the site's key was busy, so your key was used)" : ""}`;
+}
+function keyPanel(open, reason) {
+  const own = ownLlm();
+  const remembered = Boolean(localStorage.getItem(LLM_STORE));
+  return `
+    <details class="byok" id="byok" ${open ? "open" : ""}>
+      <summary>${own?.key ? `Using your own ${escapeHtml(((LLM_CHOICES.find((c) => c.id === own.provider) || {}).label || own.provider).replace(" (free key)", ""))} key as a backup` : "Use your own AI key as a backup"}</summary>
+      ${reason ? `<p class="byok-reason">${escapeHtml(reason)}</p>` : ""}
+      <p class="muted">Khoj PSX uses its own AI key first. If that key is busy or out of quota, the reader switches to yours. Your key stays in this browser and is passed through to the provider only for your requests. The server never saves or logs it.</p>
+      <form id="byok-form" class="byok-form">
+        <label>Provider
+          <select id="byok-provider">${LLM_CHOICES.map((c) => `<option value="${c.id}" ${own?.provider === c.id ? "selected" : ""}>${c.label}</option>`).join("")}</select>
+        </label>
+        <label>API key
+          <input id="byok-key" type="password" autocomplete="off" spellcheck="false" placeholder="${own?.key ? "Saved. Paste a new key to replace it" : "Paste your key"}" />
+        </label>
+        <label><span>Model <small class="muted">(optional)</small></span>
+          <input id="byok-model" autocomplete="off" spellcheck="false" value="${escapeHtml(own?.model || "")}" placeholder="Leave blank for the default" />
+        </label>
+        <label class="byok-remember"><input id="byok-remember" type="checkbox" ${remembered ? "checked" : ""} /> Remember on this device</label>
+        <div class="byok-actions">
+          <button class="btn" type="submit">Save and retry</button>
+          ${own?.key ? `<button class="btn secondary" type="button" id="byok-clear">Remove my key</button>` : ""}
+          <a class="byok-get" id="byok-get" href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Get a free key</a>
+        </div>
+      </form>
+    </details>`;
+}
+function wireKeyPanel(onSaved) {
+  const form = document.getElementById("byok-form");
+  if (!form) return;
+  const providerSelect = document.getElementById("byok-provider");
+  const getLink = document.getElementById("byok-get");
+  const syncLink = () => {
+    const choice = LLM_CHOICES.find((c) => c.id === providerSelect.value);
+    getLink.href = choice.url;
+    getLink.textContent = `Get a ${choice.label.includes("free") ? "free " : ""}${choice.label.replace(/ \(free key\)/, "")} key`;
+  };
+  providerSelect.addEventListener("change", syncLink);
+  syncLink();
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const own = ownLlm();
+    const typed = document.getElementById("byok-key").value.trim();
+    const provider = providerSelect.value;
+    const key = typed || (own?.provider === provider ? own.key : "");
+    if (!key) {
+      document.getElementById("byok-key").focus();
+      return;
+    }
+    const model = document.getElementById("byok-model").value.trim();
+    saveOwnLlm({ provider, key, model }, document.getElementById("byok-remember").checked);
+    onSaved();
+  });
+  const clear = document.getElementById("byok-clear");
+  if (clear) clear.addEventListener("click", () => { saveOwnLlm(null); onSaved(); });
+}
+
 function selectedCompany() {
   return state.companies.find((item) => item.symbol === state.symbol) || { symbol: state.symbol, name: state.symbol };
 }
@@ -83,7 +175,7 @@ async function loadCompanies() {
 }
 
 async function loadReader(symbol = state.symbol) {
-  const res = await fetch(`/api/reader/${symbol}`);
+  const res = await fetch(`/api/reader/${symbol}`, { headers: llmHeaders() });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Could not load PSX data");
   if (symbol === state.symbol) state.reader = data;
@@ -271,8 +363,9 @@ async function reader() {
         <article class="card">
           <div class="kicker">LLM 30-second summary</div>
           <h2>What the latest numbers say</h2>
-          <p class="muted">${note.llm?.configured ? `Written by ${escapeHtml(note.llm.provider)} · ${escapeHtml(note.llm.model)} from the ${escapeHtml(company.symbol)} fact pack.` : escapeHtml(note.llm?.message || "LLM key is not configured.")}</p>
+          ${llmCredit(note.llm) ? `<p class="muted">${llmCredit(note.llm)} from the ${escapeHtml(company.symbol)} fact pack.</p>` : ""}
           ${note.summary.map((line) => `<p>${escapeHtml(line)}</p>`).join("")}
+          ${keyPanel(Boolean(note.llm?.needsKey))}
         </article>
         <article class="card" style="display:grid;place-items:center;text-align:center">
           <div class="kicker">Visual health score</div>
@@ -340,15 +433,21 @@ async function reader() {
       if (!question) return;
       const res = await fetch("/api/ask", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...llmHeaders() },
         body: JSON.stringify({ symbol: state.symbol, question })
       });
       const reply = await res.json();
       const chat = document.getElementById("chat");
+      const who = reply.llm?.source === "visitor" ? `${reply.llm.provider} · your key` : reply.llm?.provider || "Reader";
       chat.insertAdjacentHTML("beforeend", `<div class="bubble"><strong>You</strong><p>${escapeHtml(question)}</p></div>
-        <div class="bubble"><strong>${escapeHtml(reply.llm?.provider || "Reader")}</strong><p>${escapeHtml(reply.answer || reply.error)}</p>${(reply.citations || []).map((c) => `<a class="cite" href="${c.url}" target="_blank" rel="noreferrer">${escapeHtml(c.label)}</a>`).join("")}</div>`);
+        <div class="bubble"><strong>${escapeHtml(who)}</strong><p>${escapeHtml(reply.answer || reply.error)}</p>${(reply.citations || []).map((c) => `<a class="cite" href="${c.url}" target="_blank" rel="noreferrer">${escapeHtml(c.label)}</a>`).join("")}</div>`);
       document.getElementById("question").value = "";
+      if (reply.needsKey || reply.llm?.needsKey) {
+        const panel = document.getElementById("byok");
+        if (panel) { panel.open = true; panel.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      }
     };
+    wireKeyPanel(() => { state.reader = null; reader(); });
   } catch (err) {
     app.innerHTML = `<section class="card error">${err.message}</section>`;
   }
