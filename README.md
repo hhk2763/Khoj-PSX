@@ -138,15 +138,6 @@ npm start
 
 `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, or a custom `LLM_API_KEY` with `LLM_BASE_URL` also work, and `LLM_MODEL` overrides the default model. See [`.env.example`](.env.example).
 
-## Deploy free on Vercel
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fhhk2763%2FKhoj-PSX&project-name=khoj-psx&repository-name=khoj-psx&env=GROQ_API_KEY&envDescription=One%20LLM%20key%20for%20the%20statement%20reader.%20Groq%20has%20a%20free%20tier.&envLink=https%3A%2F%2Fconsole.groq.com%2Fkeys)
-
-1. Click the button and sign in to Vercel with GitHub. The Hobby plan needs no card.
-2. Vercel copies this repo into your GitHub account. Paste your `GROQ_API_KEY` when asked, then click **Deploy**.
-3. Open `/api/health` on the new URL to check the server and key, then open a few companies to confirm the PSX portal answers from Vercel's servers.
-
-No build settings are needed. The Hobby plan is for non-commercial use, so move to a paid plan before charging users.
 
 ## Disclaimer
 
